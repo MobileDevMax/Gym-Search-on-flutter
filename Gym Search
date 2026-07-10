@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(GymSearchApp());
+
+class GymSearchApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Gym Search',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: GymSearchPage(),
+    );
+  }
+}
+
+class Gym {
+  final String name;
+  final String address;
+  final String description;
+
+  Gym({required this.name, required this.address, required this.description});
+}
+
+class GymSearchPage extends StatefulWidget {
+  @override
+  _GymSearchPageState createState() => _GymSearchPageState();
+}
+
+class _GymSearchPageState extends State<GymSearchPage> {
+  final List<Gym> _gyms = [
+    Gym(
+        name: 'Olympic Fitness Center',
+        address: 'Lenina St., 10',
+        description: 'Modern gym with a wide range of equipment.'),
+    Gym(
+        name: 'SportLand Gym',
+        address: 'Mira Ave., 5',
+        description: 'Comfortable gym for fitness and martial arts.'),
+    Gym(
+        name: 'Tonus',
+        address: 'Pushkin St., 15',
+        description: 'Machines, group classes, and a swimming pool.'),
+  ];
+
+  String _searchQuery = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final filteredGyms = _gyms.where((gym) {
+      final queryLower = _searchQuery.toLowerCase();
+      return gym.name.toLowerCase().contains(queryLower) ||
+          gym.address.toLowerCase().contains(queryLower);
+    }).toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Gym Search'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.all(8.0),
+            child: TextField(
+              decoration: InputDecoration(
+                labelText: 'Search...',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.search),
+              ),
+              onChanged: (value) {
+                setState(() {
+                  _searchQuery = value;
+                });
+              },
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: filteredGyms.length,
+              itemBuilder: (context, index) {
+                final gym = filteredGyms[index];
+                return ListTile(
+                  title: Text(gym.name),
+                  subtitle: Text('${gym.address}\n${gym.description}'),
+                  isThreeLine: true,
+                  leading: Icon(Icons.fitness_center),
+                  onTap: () {
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
